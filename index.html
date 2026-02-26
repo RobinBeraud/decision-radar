@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decision Radar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">◎</div>
+        <div>
+          <h1>Decision Radar</h1>
+          <p class="subtitle">Clarifie si vous explorez, arbitrez, exécutez… ou si c’est flou.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="newSessionBtn" class="btn btn-ghost" type="button" title="Nouvelle session">
+          Nouvelle session
+        </button>
+        <button id="exportBtn" class="btn btn-ghost" type="button" title="Exporter en JSON">
+          Export JSON
+        </button>
+        <label class="btn btn-ghost file-btn" title="Importer un JSON">
+          Import JSON
+          <input id="importInput" type="file" accept="application/json" />
+        </label>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <div class="card-head">
+          <h2>Ajouter un sujet</h2>
+          <p class="muted">Un sujet = une intention. Tu peux changer le mode après.</p>
+        </div>
+
+        <form id="topicForm" class="form">
+          <div class="field">
+            <label for="titleInput">Sujet</label>
+            <input
+              id="titleInput"
+              name="title"
+              type="text"
+              placeholder="Ex: Priorité Q2 : refonte onboarding"
+              maxlength="120"
+              required
+            />
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="modeSelect">Mode</label>
+              <select id="modeSelect" name="mode" required>
+                <option value="explore">🔎 Exploration</option>
+                <option value="arbitrate">⚖️ Arbitrage</option>
+                <option value="execute">🚀 Exécution</option>
+                <option value="unclear">❓ Flou stratégique</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="ownerInput">Owner (optionnel)</label>
+              <input
+                id="ownerInput"
+                name="owner"
+                type="text"
+                placeholder="Ex: PO / SM / Équipe"
+                maxlength="60"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notesInput">Notes (optionnel)</label>
+            <textarea
+              id="notesInput"
+              name="notes"
+              rows="3"
+              placeholder="Contexte, contraintes, ce qui manque pour décider…"
+              maxlength="600"
+            ></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Ajouter</button>
+            <button id="seedBtn" class="btn btn-ghost" type="button" title="Ajouter un exemple">
+              Exemple
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head card-head-row">
+          <div>
+            <h2>Radar</h2>
+            <p class="muted">Répartition des sujets par mode (et mode dominant).</p>
+          </div>
+          <div class="pill" id="dominantPill">—</div>
+        </div>
+
+        <div class="radar">
+          <div class="radar-grid">
+            <div class="quadrant q-explore">
+              <div class="q-title">🔎 Exploration</div>
+              <div class="q-meta" id="metaExplore">0</div>
+            </div>
+            <div class="quadrant q-arbitrate">
+              <div class="q-title">⚖️ Arbitrage</div>
+              <div class="q-meta" id="metaArbitrate">0</div>
+            </div>
+            <div class="quadrant q-execute">
+              <div class="q-title">🚀 Exécution</div>
+              <div class="q-meta" id="metaExecute">0</div>
+            </div>
+            <div class="quadrant q-unclear">
+              <div class="q-title">❓ Flou</div>
+              <div class="q-meta" id="metaUnclear">0</div>
+            </div>
+
+            <div class="radar-center" aria-hidden="true"></div>
+          </div>
+
+          <div class="bars" id="bars"></div>
+        </div>
+      </section>
+
+      <section class="card span2">
+        <div class="card-head card-head-row">
+          <div>
+            <h2>Timeline</h2>
+            <p class="muted">Les sujets (le plus récent en haut). Clique pour éditer vite.</p>
+          </div>
+
+          <div class="inline">
+            <input id="searchInput" class="search" type="search" placeholder="Rechercher…" />
+            <select id="filterSelect" class="filter" aria-label="Filtrer par mode">
+              <option value="all">Tous</option>
+              <option value="explore">Exploration</option>
+              <option value="arbitrate">Arbitrage</option>
+              <option value="execute">Exécution</option>
+              <option value="unclear">Flou</option>
+            </select>
+            <button id="clearBtn" class="btn btn-danger" type="button" title="Supprimer tout">
+              Tout effacer
+            </button>
+          </div>
+        </div>
+
+        <ul id="topicsList" class="topics"></ul>
+
+        <template id="topicTemplate">
+          <li class="topic">
+            <div class="topic-main">
+              <div class="topic-title"></div>
+              <div class="topic-sub">
+                <span class="badge"></span>
+                <span class="dot">•</span>
+                <span class="when"></span>
+                <span class="dot">•</span>
+                <span class="owner"></span>
+              </div>
+            </div>
+
+            <div class="topic-actions">
+              <select class="modeQuick" aria-label="Changer le mode">
+                <option value="explore">🔎</option>
+                <option value="arbitrate">⚖️</option>
+                <option value="execute">🚀</option>
+                <option value="unclear">❓</option>
+              </select>
+              <button class="btn btn-ghost btn-sm editBtn" type="button">Éditer</button>
+              <button class="btn btn-ghost btn-sm deleteBtn" type="button">Supprimer</button>
+            </div>
+
+            <div class="topic-notes"></div>
+
+            <dialog class="editDialog">
+              <form method="dialog" class="dialog-form">
+                <h3>Éditer le sujet</h3>
+
+                <div class="field">
+                  <label>Sujet</label>
+                  <input class="editTitle" type="text" maxlength="120" required />
+                </div>
+
+                <div class="grid2">
+                  <div class="field">
+                    <label>Mode</label>
+                    <select class="editMode" required>
+                      <option value="explore">🔎 Exploration</option>
+                      <option value="arbitrate">⚖️ Arbitrage</option>
+                      <option value="execute">🚀 Exécution</option>
+                      <option value="unclear">❓ Flou stratégique</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label>Owner</label>
+                    <input class="editOwner" type="text" maxlength="60" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Notes</label>
+                  <textarea class="editNotes" rows="4" maxlength="600"></textarea>
+                </div>
+
+                <div class="dialog-actions">
+                  <button class="btn btn-ghost" value="cancel">Annuler</button>
+                  <button class="btn btn-primary saveBtn" value="save">Enregistrer</button>
+                </div>
+              </form>
+            </dialog>
+          </li>
+        </template>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="muted">Stockage local (localStorage) • Export/Import JSON • Aucun serveur</span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
